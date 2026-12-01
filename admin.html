@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Julefrokost – admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#F4F2EE;--card:#FFFFFF;--ink:#22262A;--muted:#5E646A;--line:#ECE9E3;--edge:#D6D1C8;--c2:#5F7A4C;--c3:#A8623E;--dirty:#FBF3E4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 16px 80px;display:flex;flex-direction:column;gap:28px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kicker{margin:0;font-size:14px;font-weight:500;color:var(--muted)}
+h1{margin:4px 0 0;font-size:32px;font-weight:600;letter-spacing:-.02em}
+h2{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+section{display:flex;flex-direction:column;gap:12px}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sechead .acts{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border-radius:20px;padding:18px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.btn.danger{background:transparent;color:#8E3B1F;border:1px solid #E3C9BC}
+.icon{min-height:36px;padding:0 12px;font-size:13px}
+.login{max-width:400px;display:flex;flex-direction:column;gap:14px}
+.login label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.login input{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--edge);background:var(--bg);font-size:16px}
+.err{margin:0;color:#8E3B1F;font-size:14px;font-weight:600}
+.note{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.tablebox{background:var(--card);border-radius:20px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:14px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{padding-left:16px}
+th:last-child,td:last-child{padding-right:16px}
+td input{width:100%;min-height:38px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:14px}
+td input:hover{border-color:var(--line)}
+td input:focus{outline:2px solid var(--ink);outline-offset:-1px;background:#fff}
+td input.num{width:72px;text-align:right;font-variant-numeric:tabular-nums}
+tr.dirty td{background:var(--dirty)}
+tr.new td{background:#EEF3EA}
+.taken{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.taken b{color:var(--ink)}
+.taken.over b{color:#8E3B1F}
+.muted{color:var(--muted)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--card);border-radius:16px;padding:14px 18px;min-width:150px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(calc(100% + 40px));visibility:hidden;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:14px 18px;border-radius:16px;font-size:14px;font-weight:600;transition:transform .25s,visibility .25s;z-index:10}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">Julefrokost 1. trinn</p>
+      <h1>Admin</h1>
+    </div>
+    <div id="who" hidden style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="muted" id="whoTxt" style="font-size:14px"></span>
+      <a class="btn ghost" href="./" style="display:inline-flex;align-items:center;text-decoration:none">Til påmeldingssiden</a>
+      <button class="btn ghost" id="logout">Logg ut</button>
+    </div>
+  </header>
+
+  <form class="card login" id="loginForm" hidden>
+    <label>E-post<input type="email" id="email" autocomplete="username" required></label>
+    <label>Passord<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="loginBtn">Logg inn</button>
+    <p class="err" id="loginErr" hidden></p>
+  </form>
+
+  <div id="app" hidden style="display:flex;flex-direction:column;gap:28px">
+    <div class="stats" id="stats"></div>
+
+    <section>
+      <div class="sechead">
+        <h2>Handlelisten</h2>
+        <div class="acts">
+          <button class="btn ghost" id="addRow">Ny vare</button>
+          <button class="btn" id="saveAll" disabled>Lagre endringer</button>
+        </div>
+      </div>
+      <div class="tablebox"><table>
+        <thead><tr><th>Rekkefølge</th><th>Kategori</th><th>Vare</th><th>Totalt</th><th>Andeler</th><th>Per andel</th><th>Tatt</th><th></th></tr></thead>
+        <tbody id="varerBody"></tbody>
+      </table></div>
+      <p class="note">Rekkefølge styrer sorteringen (lavest først). Varer med samme kategori vises samlet på påmeldingssiden. Sletter du en vare, slettes også påmeldingene til den.</p>
+    </section>
+
+    <section>
+      <div class="sechead">
+        <h2>Påmeldinger</h2>
+        <div class="acts"><button class="btn ghost" id="csv">Last ned som CSV</button></div>
+      </div>
+      <div class="tablebox"><table style="min-width:600px">
+        <thead><tr><th>Tidspunkt</th><th>Navn</th><th>Bidrag</th><th>Mengde</th><th></th></tr></thead>
+        <tbody id="pBody"></tbody>
+      </table></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var SUPABASE_URL = 'https://mscsxaaenlcyftoetuhv.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_uZu8XosMavIvBBTCYwLzeg_WN1EIvmo';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'cls') e.className = attrs[k];
+      else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function(c){ if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  var toastT;
+  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('show'); },3500); }
+
+  var FIELDS = [['sortering','num'],['kategori',''],['navn',''],['totalt',''],['andeler','num'],['per_andel','']];
+  var S = { varer: [], p: [], dirty: {}, fresh: [], tmp: 0 };
+
+  /* ---------- Innlogging ---------- */
+  function showLogin(msg){
+    $('loginForm').hidden = false; $('app').hidden = true; $('who').hidden = true;
+    if (msg) { $('loginErr').textContent = msg; $('loginErr').hidden = false; }
+  }
+  $('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    $('loginBtn').disabled = true; $('loginErr').hidden = true;
+    sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value }).then(function(r){
+      $('loginBtn').disabled = false;
+      if (r.error) { showLogin('Feil e-post eller passord.'); return; }
+      $('pw').value = '';
+      start(r.data.session);
+    });
+  });
+  $('logout').addEventListener('click', function(){ sb.auth.signOut().then(function(){ showLogin(); }); });
+
+  function start(session){
+    sb.rpc('er_admin').then(function(r){
+      if (r.error || r.data !== true) { sb.auth.signOut(); showLogin('Denne brukeren har ikke admintilgang.'); return; }
+      $('loginForm').hidden = true; $('app').hidden = false; $('who').hidden = false;
+      $('whoTxt').textContent = 'Innlogget som ' + session.user.email;
+      load();
+    });
+  }
+
+  /* ---------- Data ---------- */
+  function load(){
+    return Promise.all([
+      sb.from('varer').select('*').order('sortering').order('id'),
+      sb.from('paameldinger').select('id,laget,navn,vare_id,andeler,eget').order('laget', { ascending: false })
+    ]).then(function(res){
+      if (res[0].error || res[1].error) { toast('Klarte ikke å hente data: ' + (res[0].error || res[1].error).message); return; }
+      S.varer = res[0].data; S.p = res[1].data; S.dirty = {}; S.fresh = [];
+      render();
+    });
+  }
+  function takenMap(){
+    var m = {};
+    S.p.forEach(function(p){ if (p.vare_id != null) m[p.vare_id] = (m[p.vare_id] || 0) + p.andeler; });
+    return m;
+  }
+
+  /* ---------- Gjengivelse ---------- */
+  function inputFor(row, f, isNew){
+    var key = f[0], num = f[1] === 'num';
+    var inp = el('input', { type: num ? 'number' : 'text', cls: num ? 'num' : '', value: row[key] == null ? '' : row[key], 'aria-label': key, min: key === 'andeler' ? '1' : null });
+    inp.addEventListener('input', function(){
+      var v = num ? (inp.value === '' ? null : parseInt(inp.value, 10)) : inp.value;
+      row[key] = v;
+      if (!isNew) { S.dirty[row.id] = row; inp.closest('tr').classList.add('dirty'); }
+      $('saveAll').disabled = false;
+    });
+    return el('td', null, [inp]);
+  }
+  function render(){
+    var tm = takenMap();
+    var shares = S.varer.reduce(function(a,v){ return a + v.andeler; }, 0);
+    var covered = S.varer.reduce(function(a,v){ return a + Math.min(v.andeler, tm[v.id] || 0); }, 0);
+    var families = {}; S.p.forEach(function(p){ families[p.navn.toLowerCase()] = 1; });
+    var st = $('stats'); st.textContent = '';
+    [[covered + ' / ' + shares, 'andeler dekket'], [Object.keys(families).length, 'navn har meldt seg'], [S.p.filter(function(p){ return p.eget; }).length, 'egne bidrag']].forEach(function(s){
+      st.appendChild(el('div', { cls:'stat' }, [el('b', { text: String(s[0]) }), el('span', { text: s[1] })]));
+    });
+
+    var vb = $('varerBody'); vb.textContent = '';
+    S.varer.forEach(function(v){
+      var t = tm[v.id] || 0;
+      var tr = el('tr', { cls: S.dirty[v.id] ? 'dirty' : '' });
+      FIELDS.forEach(function(f){ tr.appendChild(inputFor(v, f, false)); });
+      tr.appendChild(el('td', { cls: 'taken' + (t > v.andeler ? ' over' : '') }, [el('b', { text: String(t) }), ' av ' + v.andeler]));
+      tr.appendChild(el('td', null, [el('button', { cls:'btn danger icon', text:'Slett', 'aria-label':'Slett ' + v.navn, onclick: function(){ delVare(v, t); } })]));
+      vb.appendChild(tr);
+    });
+    S.fresh.forEach(function(v){
+      var tr = el('tr', { cls:'new' });
+      FIELDS.forEach(function(f){ tr.appendChild(inputFor(v, f, true)); });
+      tr.appendChild(el('td', { cls:'taken', text:'ny' }));
+      tr.appendChild(el('td', null, [el('button', { cls:'btn ghost icon', text:'Fjern', onclick: function(){ S.fresh = S.fresh.filter(function(x){ return x !== v; }); render(); } })]));
+      vb.appendChild(tr);
+    });
+    $('saveAll').disabled = !Object.keys(S.dirty).length && !S.fresh.length;
+
+    var byId = {}; S.varer.forEach(function(v){ byId[v.id] = v; });
+    var pb = $('pBody'); pb.textContent = '';
+    if (!S.p.length) pb.appendChild(el('tr', null, [el('td', { colspan:'5', cls:'muted', text:'Ingen påmeldinger ennå.' })]));
+    S.p.forEach(function(p){
+      var v = byId[p.vare_id];
+      var what = p.eget ? p.eget + ' (eget bidrag)' : (v ? v.navn : 'Slettet vare');
+      var amount = p.eget ? '' : (v && v.andeler > 1 ? p.andeler + ' × ' + v.per_andel : (v ? v.totalt : p.andeler));
+      pb.appendChild(el('tr', null, [
+        el('td', { cls:'muted', text: new Date(p.laget).toLocaleString('nb-NO', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) }),
+        el('td', { text: p.navn }),
+        el('td', { text: what }),
+        el('td', { cls:'muted', text: String(amount) }),
+        el('td', null, [el('button', { cls:'btn danger icon', text:'Slett', 'aria-label':'Slett påmelding fra ' + p.navn, onclick: function(){ delP(p, what); } })])
+      ]));
+    });
+  }
+
+  /* ---------- Handlinger ---------- */
+  $('addRow').addEventListener('click', function(){
+    var cats = S.varer.map(function(v){ return v.kategori; });
+    var maxSort = S.varer.reduce(function(a,v){ return Math.max(a, v.sortering || 0); }, 0);
+    S.fresh.push({ sortering: maxSort + 1, kategori: cats[cats.length-1] || '', navn: '', totalt: '', andeler: 1, per_andel: '' });
+    render();
+    var rows = $('varerBody').querySelectorAll('tr.new'); var last = rows[rows.length-1];
+    if (last) last.querySelectorAll('input')[2].focus();
+  });
+
+  function valid(v){
+    if (!String(v.navn || '').trim()) return 'Alle varer må ha et navn.';
+    if (!String(v.kategori || '').trim()) return 'Alle varer må ha en kategori.';
+    if (!(v.andeler >= 1)) return 'Andeler må være minst 1 («' + v.navn + '»).';
+    return null;
+  }
+  function clean(v){
+    return { sortering: v.sortering || 0, kategori: String(v.kategori).trim(), navn: String(v.navn).trim(), totalt: String(v.totalt || '').trim(), andeler: v.andeler, per_andel: String(v.per_andel || '').trim() };
+  }
+  $('saveAll').addEventListener('click', function(){
+    var dirty = Object.keys(S.dirty).map(function(k){ return S.dirty[k]; });
+    var all = dirty.concat(S.fresh);
+    for (var i = 0; i < all.length; i++) { var e = valid(all[i]); if (e) { toast(e); return; } }
+    $('saveAll').disabled = true;
+    var jobs = dirty.map(function(v){ return sb.from('varer').update(clean(v)).eq('id', v.id); });
+    if (S.fresh.length) jobs.push(sb.from('varer').insert(S.fresh.map(clean)));
+    Promise.all(jobs).then(function(res){
+      var err = res.filter(function(r){ return r.error; })[0];
+      if (err) {
+        $('saveAll').disabled = false;
+        toast(err.error.code === '23505' ? 'To varer kan ikke ha samme navn.' : 'Lagring feilet: ' + err.error.message);
+        return;
+      }
+      toast('Lagret. Endringene vises på påmeldingssiden med en gang.');
+      load();
+    });
+  });
+
+  function delVare(v, t){
+    var msg = 'Slette «' + v.navn + '»?' + (t ? '\n\n' + t + ' andeler er allerede tatt. De påmeldingene slettes også.' : '');
+    if (!window.confirm(msg)) return;
+    sb.from('varer').delete().eq('id', v.id).then(function(r){
+      if (r.error) { toast('Sletting feilet: ' + r.error.message); return; }
+      toast('«' + v.navn + '» er slettet.'); load();
+    });
+  }
+  function delP(p, what){
+    if (!window.confirm('Slette påmeldingen fra ' + p.navn + ' (' + what + ')?')) return;
+    sb.from('paameldinger').delete().eq('id', p.id).then(function(r){
+      if (r.error) { toast('Sletting feilet: ' + r.error.message); return; }
+      toast('Påmeldingen er slettet.'); load();
+    });
+  }
+
+  $('csv').addEventListener('click', function(){
+    var byId = {}; S.varer.forEach(function(v){ byId[v.id] = v; });
+    var rows = [['Tidspunkt','Navn','Kategori','Bidrag','Andeler','Mengde']];
+    S.p.slice().reverse().forEach(function(p){
+      var v = byId[p.vare_id];
+      rows.push([new Date(p.laget).toLocaleString('nb-NO'), p.navn, p.eget ? 'Eget bidrag' : (v ? v.kategori : ''), p.eget || (v ? v.navn : ''), p.eget ? '' : p.andeler, p.eget ? '' : (v ? (v.andeler > 1 ? p.andeler + ' × ' + v.per_andel : v.totalt) : '')]);
+    });
+    var csv = '﻿' + rows.map(function(r){ return r.map(function(c){ c = String(c == null ? '' : c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })), download: 'julefrokost-pameldinger.csv' });
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  window.addEventListener('beforeunload', function(e){ if (Object.keys(S.dirty).length || S.fresh.length) { e.preventDefault(); e.returnValue = ''; } });
+
+  sb.auth.getSession().then(function(r){
+    if (r.data && r.data.session) start(r.data.session); else showLogin();
+  });
+})();
+</script>
+</body>
+</html>
