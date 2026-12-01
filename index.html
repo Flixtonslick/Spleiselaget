@@ -69,7 +69,7 @@ input[type=text]:focus{outline:2px solid var(--ink);outline-offset:1px;backgroun
 /* varer */
 .item{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .item:last-child{border-bottom:0}
-.top{display:flex;align-items:center;gap:14px}
+.top{display:flex;align-items:center;gap:12px}
 .status{width:24px;height:24px;flex-shrink:0;border-radius:8px;border:2px solid var(--box);display:flex;align-items:center;justify-content:center}
 .status.full{background:var(--ink);border:0}
 .status.part{border-color:var(--c2);background:linear-gradient(to top,rgba(95,122,76,.25) var(--p),transparent var(--p))}
@@ -102,6 +102,8 @@ input[type=text]:focus{outline:2px solid var(--ink);outline-offset:1px;backgroun
 .loading{padding:24px 0;text-align:center;color:var(--muted);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+.adminlink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border-radius:22px;border:1px solid var(--edge);color:var(--muted);font-weight:600;text-decoration:none}
+.adminlink:hover{color:var(--ink);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -150,7 +152,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
     </div>
   </section>
 
-  <footer>Ingen innlogging, bare fornavn. Spørsmål? Ta kontakt med klassekontakten.</footer>
+  <footer>Ingen innlogging, bare fornavn. Spørsmål? Ta kontakt med klassekontakten.<br><a class="adminlink" href="admin.html">Administrasjon</a></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -363,7 +365,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
     var top = el('div', {cls:'top'}, [
       status,
       el('div', {cls:'txt'}, [el('span', {cls:'nm', text:i.name}), el('span', {cls:'sub', text:sub})]),
-      full ? null : el('button', {cls:'btn small', 'aria-expanded': state.open === i.name ? 'true' : 'false', text: state.open === i.name ? 'Lukk' : 'Jeg tar', 'aria-label': (state.open === i.name ? 'Lukk ' : 'Jeg tar ') + i.name,
+      full ? null : el('button', {cls:'btn small', 'aria-expanded': state.open === i.name ? 'true' : 'false', text: state.open === i.name ? 'Lukk' : 'Jeg tar med', 'aria-label': (state.open === i.name ? 'Lukk ' : 'Jeg tar med ') + i.name,
         onclick: function(){ openTake(i.name); }})
     ]);
     var row = el('div', {cls:'item' + (full ? ' done' : '')}, [top]);
