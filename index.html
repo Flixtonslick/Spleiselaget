@@ -23,6 +23,12 @@ header{display:flex;flex-direction:column;gap:6px}
 h1{margin:0;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
 .brand{color:var(--ink);font-weight:700}
 .intro{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
+.notice{display:flex;gap:14px;align-items:flex-start;background:#F6E7DC;border:1px solid #E7C8B3;border-radius:20px;padding:18px}
+.notice svg{flex-shrink:0;color:#8E3B1F;margin-top:2px}
+.notice div{display:flex;flex-direction:column;gap:4px}
+.notice strong{font-size:16px;font-weight:700;color:#5C2712}
+.notice p{margin:0;font-size:15px;line-height:1.5;color:#4A2A1C}
+.remind{font-size:13px!important;font-weight:600;color:#8E3B1F}
 h2{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 section{display:flex;flex-direction:column;gap:12px}
 .sechead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -115,6 +121,14 @@ footer{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
     <h1>Julefrokost – hva tar dere med?</h1>
     <p class="intro">Vi blir 70–80 store og små. Kryss av for det familien din tar med. Store poster er delt i mindre andeler, så flere kan dele på dem.</p>
   </header>
+
+  <div class="notice" role="note">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="15" rx="10" ry="4"></ellipse><path d="M5 13c1-4 4-6 7-6s6 2 7 6M12 7V5"></path></svg>
+    <div>
+      <strong>Alt må komme ferdig tilberedt på fat</strong>
+      <p>Det blir ikke tid til å anrette på skolen. Skjær, kok og legg maten på fat hjemme, så den kan settes rett på bordet.</p>
+    </div>
+  </div>
 
   <section aria-label="Status">
     <div class="card pad progress">
@@ -404,6 +418,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
     } else {
       box.appendChild(el('p', {text: i.shares > 1 ? 'Siste andel: ' + i.per + '.' : 'Dere tar med ' + i.total + '.'}));
     }
+    if (i.cat !== 'Utstyr') box.appendChild(el('p', {cls:'remind', text:'Husk: ferdig tilberedt og lagt på fat.'}));
     box.appendChild(el('div', {cls:'acts'}, [
       el('button', {cls:'btn small', text: 'Bekreft', disabled: state.busy ? 'disabled' : false, onclick: function(){ take(i); }}),
       el('button', {cls:'btn ghost small', text:'Avbryt', onclick: function(){ state.open = null; renderAll(); }})
